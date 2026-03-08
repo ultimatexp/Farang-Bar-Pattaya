@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ─── Scroll reveal ─── */
     const revealEls = document.querySelectorAll(
-        '.section-header, .about-image, .about-text, .menu-card, .gallery-item, .contact-map, .contact-details, .info-item, .parallax-content'
+        '.section-header, .about-image, .about-text, .menu-card, .gallery-item, .contact-map, .contact-details, .info-item, .parallax-content, .reviews-summary, .review-card, .reviews-bottom-cta'
     );
     revealEls.forEach(el => el.classList.add('reveal'));
 
@@ -250,5 +250,41 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+    /* ─── Reviews carousel ─── */
+    const reviewsCarousel = document.getElementById('reviewsCarousel');
+    const reviewsPrev = document.getElementById('reviewsPrev');
+    const reviewsNext = document.getElementById('reviewsNext');
+    if (reviewsCarousel && reviewsPrev && reviewsNext) {
+        const getScrollAmount = () => {
+            const card = reviewsCarousel.querySelector('.review-card');
+            return card ? card.offsetWidth + 24 : 340;
+        };
+        reviewsPrev.addEventListener('click', () => {
+            reviewsCarousel.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+        });
+        reviewsNext.addEventListener('click', () => {
+            reviewsCarousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+        });
+        // Auto-scroll
+        let autoScroll = setInterval(() => {
+            const maxScroll = reviewsCarousel.scrollWidth - reviewsCarousel.clientWidth;
+            if (reviewsCarousel.scrollLeft >= maxScroll - 10) {
+                reviewsCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                reviewsCarousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+            }
+        }, 5000);
+        reviewsCarousel.addEventListener('mouseenter', () => clearInterval(autoScroll));
+        reviewsCarousel.addEventListener('mouseleave', () => {
+            autoScroll = setInterval(() => {
+                const maxScroll = reviewsCarousel.scrollWidth - reviewsCarousel.clientWidth;
+                if (reviewsCarousel.scrollLeft >= maxScroll - 10) {
+                    reviewsCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    reviewsCarousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                }
+            }, 5000);
+        });
+    }
 
 });
